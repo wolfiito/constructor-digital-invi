@@ -26,7 +26,7 @@ export const GiftsRenderer = ({ module }: { module: GiftsModule }) => {
         
         {/* TARJETA 1: Mesa de Regalos (Links) */}
         {registries && registries.length > 0 && (
-          <FadeIn delay={0.2} direction="up">
+          <FadeIn delayMs={200}>
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
               <h3 className="text-lg font-serif text-amber-700 mb-4">Mesa de Regalos</h3>
               <div className="space-y-3">
@@ -48,7 +48,7 @@ export const GiftsRenderer = ({ module }: { module: GiftsModule }) => {
 
         {/* TARJETA 2: Transferencia Bancaria */}
         {bankAccount && bankAccount.clabe && (
-          <FadeIn delay={0.3} direction="up">
+          <FadeIn delayMs={300}>
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-100 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-stone-200"></div>
               <h3 className="text-lg font-serif text-stone-800 mb-4">Transferencia</h3>
@@ -69,7 +69,7 @@ export const GiftsRenderer = ({ module }: { module: GiftsModule }) => {
 
         {/* TARJETA 3: Lluvia de Sobres (Efectivo) */}
         {cashInstructions && (
-          <FadeIn delay={0.4} direction="up">
+          <FadeIn delayMs={400}>
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-stone-100">
               <div className="text-2xl mb-2">✉️</div>
               <h3 className="text-lg font-serif text-stone-800 mb-2">Lluvia de Sobres</h3>

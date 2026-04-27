@@ -110,6 +110,10 @@ export const useInvitation = (ticketId: string | undefined) => {
                 } 
               } as any;
             }
+            
+            if (mod.type === 'PARENTS' && eventData.parents){
+
+            }
 
             if (mod.type === 'TIMELINE' && eventData.timeline && eventData.timeline.length > 0) {
               return { ...mod, data: { ...mod.data, events: eventData.timeline } } as any;

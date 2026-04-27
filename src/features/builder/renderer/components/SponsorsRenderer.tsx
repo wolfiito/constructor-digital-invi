@@ -1,9 +1,20 @@
 // src/features/renderer/components/SponsorsRenderer.tsx
 import { SponsorsModule } from '@/shared/types/invitation';
 import { FadeIn } from '@/shared/components/animations/FadeIn';
+import { SponsorEtherealNoir } from '../themes/ethereal-noir/SponsorEtherealNoir';
+
+const ThemeRegistry: Record<string, React.FC<{ data: SponsorsModule['data'] }>> = {
+  'ethereal-noir': SponsorEtherealNoir
+};
 
 export const SponsorsRenderer = ({ module }: { module: SponsorsModule }) => {
   const { title, list, layoutVariant } = module.data;
+
+  // Renderizado dinámico vía Registry
+  const SelectedTheme = ThemeRegistry[layoutVariant];
+  if (SelectedTheme) {
+    return <SelectedTheme data={module.data} />;
+  }
 
   // layoutVariant nos permite alternar entre una cuadrícula (grid) de 2 columnas 
   // o una lista elegante de 1 sola columna.
@@ -23,7 +34,7 @@ export const SponsorsRenderer = ({ module }: { module: SponsorsModule }) => {
         }`}
       >
         {list.map((sponsor, index) => (
-          <FadeIn key={index} delay={index * 0.1} direction="up">
+          <FadeIn key={index} delayMs={index * 100}>
             <div className="flex flex-col items-center">
               <span className="text-xs uppercase tracking-widest text-amber-600 font-bold mb-2">
                 {sponsor.role}

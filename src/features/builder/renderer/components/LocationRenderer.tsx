@@ -13,7 +13,7 @@ export const LocationRenderer = ({ module }: { module: LocationModule }) => {
         <h2 className="text-3xl font-serif text-stone-800 mb-8 tracking-wide">Ubicación</h2>
       </FadeIn>
 
-      <FadeIn delay={0.2} direction="up">
+      <FadeIn delayMs={200}>
         <div className="bg-stone-50 p-8 rounded-2xl border border-stone-100 shadow-sm w-full max-w-sm mx-auto relative overflow-hidden">
           
           {/* Adorno superior (Le da un toque premium estilo sobre) */}

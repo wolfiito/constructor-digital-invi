@@ -9,7 +9,8 @@ export type ModuleType =
   | 'DRESSCODE' 
   | 'SPONSORS' 
   | 'RSVP'
-  | 'GIFTS';
+  | 'GIFTS'
+  | 'PARENTS';
 
 export interface BaseModule {
   id: string;
@@ -26,19 +27,34 @@ export interface HeroModule {
   isVisible: boolean;
   data: {
     title: string;
-    subtitle: string;
+    subTitle?: string;
     date: string;
     location?: string;
-    backgroundImage?: string;
+    welcomeMessage?: string;
+    imageUrl?: string;
     featuredImage?: string;
-    layoutVariant: string;
+    layoutVariant: 'default' | 'elegant-overlay';
   };
 }
+
+export interface ParentsModule extends BaseModule {
+  type: 'PARENTS';
+  data: {
+    title?: string;
+    brideParents: string;
+    groomParents: string;
+    message?: string;
+    layoutVariant: 'ethereal-noir' | 'classic'; 
+  };
+}
+
 export interface CountdownModule extends BaseModule {
   type: 'COUNTDOWN';
   data: {
     targetDate: string; // Fecha ISO: '2026-05-09T15:00:00'
     message: string;
+    imageUrl?: string;
+    featuredImage?: string;
     layoutVariant: 'classic' | 'modern-cards' | 'minimal-text';
   };
 }
@@ -48,6 +64,8 @@ export interface TimelineModule extends BaseModule {
   data: {
     // Solo guardamos los datos, el renderizador pondrá los iconos bonitos
     events: { time: string; title: string; icon: string; description?: string }[];
+    imageUrl?: string;
+    featuredImage?: string;
     layoutVariant: 'vertical-line' | 'alternating' | 'horizontal-scroll';
   };
 }
@@ -60,6 +78,7 @@ export interface LocationModule extends BaseModule {
     googleMapsUrl: string;
     wazeUrl?: string;
     imageUrl?: string; // Para la foto de la Finca/Hacienda
+    featuredImage?: string;
     layoutVariant: 'classic-card' | 'minimal-text' | 'full-image';
   };
 }
@@ -70,6 +89,8 @@ export interface DresscodeModule extends BaseModule {
     style: string; // Ej: "Formal / Riguroso"
     description: string;
     forbiddenColors?: string[]; // Ej: ["Blanco", "Beige"]
+    imageUrl?: string;
+    featuredImage?: string;
     layoutVariant: 'icon-grid' | 'elegant-text';
   };
 }
@@ -79,7 +100,9 @@ export interface SponsorsModule extends BaseModule {
   data: {
     title: string; // Ej: "Con la bendición de nuestros padrinos"
     list: { role: string; names: string }[]; // Ej: { role: "Velación", names: "Juan y Ana" }
-    layoutVariant: 'grid' | 'elegant-list';
+    imageUrl?: string;
+    featuredImage?: string;
+    layoutVariant: 'grid' | 'elegant-list' | 'ethereal-noir';
   };
 }
 
@@ -99,6 +122,8 @@ export interface GiftsModule extends BaseModule {
       url: string;
     }[];
     cashInstructions?: string; // Ej: "Lluvia de sobres"
+    imageUrl?: string;
+    featuredImage?: string;
     layoutVariant: 'classic-cards' | 'minimal-list';
   };
 }
@@ -109,6 +134,8 @@ export interface RsvpConfigModule extends BaseModule {
     deadline: string; // Fecha límite para confirmar
     title: string;
     successMessage: string;
+    imageUrl?: string;
+    featuredImage?: string;
     layoutVariant: 'standard-form' | 'minimal-button';
   };
 }
@@ -122,7 +149,8 @@ export type InvitationModule =
   | DresscodeModule 
   | SponsorsModule 
   | RsvpConfigModule
-  | GiftsModule;
+  | GiftsModule
+  | ParentsModule;
 
 // --- CONFIGURACIÓN PRINCIPAL (Colección: templates) ---
 export interface InvitationConfig {

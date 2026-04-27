@@ -16,7 +16,7 @@ export const TimelineRenderer = ({ module }: { module: TimelineModule }) => {
       <div className="relative border-l-2 border-amber-200 ml-4 md:ml-6">
         {events.map((event, index) => (
           // Usamos el hook de animación para que cada evento aparezca uno por uno al hacer scroll
-          <FadeIn key={index} delay={index * 0.2} direction="left">
+          <FadeIn key={index} delayMs={index * 200}>
             <div className="mb-10 ml-8 relative">
               
               {/* El Círculo/Icono sobre la línea */}

@@ -12,7 +12,7 @@ export const DresscodeRenderer = ({ module }: { module: DresscodeModule }) => {
         <h2 className="text-3xl font-serif text-stone-800 mb-6 tracking-wide">Dress Code</h2>
       </FadeIn>
 
-      <FadeIn delay={0.2} direction="up">
+      <FadeIn delayMs={200}>
         <div className="bg-white p-8 rounded-2xl shadow-sm border border-stone-200 w-full max-w-sm mx-auto">
           
           {/* Icono Elegante */}

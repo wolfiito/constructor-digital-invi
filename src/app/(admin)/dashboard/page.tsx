@@ -7,12 +7,15 @@ import { collection, addDoc } from 'firebase/firestore';
 import { auth, db } from '@/shared/config/firebase';
 import { InvitationConfig, InvitationModule, ModuleType } from '@/shared/types/invitation';
 import { InvitationRenderer } from '@/features/builder/renderer/InvitationRenderer';
+import { ImageUploader } from '@/shared/components/admin/ImageUploader';
+import { getSchemaForModule } from '@/shared/config/themeSchemas';
 
 // --- FACTORY: Generador de datos por defecto para nuevos módulos ---
 const getDefaultModuleData = (type: ModuleType) => {
   switch (type) {
     case 'HERO': return { title: 'Nombres', subtitle: '¡Nos casamos!', date: '00 . 00 . 0000', backgroundUrl: '', layoutVariant: 'centered' };
     case 'COUNTDOWN': return { targetDate: '2026-05-09T15:00:00', message: 'Solo faltan...', layoutVariant: 'classic' };
+    case 'PARENTS': return { title: 'Con la bendición de nuestros padres', brideParents: 'Padres de la Novia', groomParents: 'Padres del Novio', message: 'Gracias por su amor y apoyo incondicional.', layoutVariant: 'ethereal-noir' };
     case 'TIMELINE': return { events: [{ time: '15:00', title: 'Ceremonia', icon: 'church' }], layoutVariant: 'vertical-line' };
     case 'LOCATION': return { venueName: 'Nombre del Lugar', address: 'Dirección completa', googleMapsUrl: '', layoutVariant: 'classic-card' };
     case 'DRESSCODE': return { style: 'Formal / Riguroso', description: 'Nos encantaría verte lucir increíble.', layoutVariant: 'icon-grid' };
@@ -38,7 +41,7 @@ export default function DashboardPage() {
 
   const handleAddModule = () => {
     // Evitamos duplicar módulos que solo deberían existir una vez (como el Hero o RSVP)
-    const uniqueModules = ['HERO', 'COUNTDOWN', 'RSVP'];
+    const uniqueModules = ['HERO', 'COUNTDOWN', 'RSVP', 'PARENTS'];
     if (uniqueModules.includes(moduleToAdd) && config.modules.some(m => m.type === moduleToAdd)) {
       alert(`Ya tienes un módulo de ${moduleToAdd} activo.`);
       return;
@@ -59,6 +62,13 @@ export default function DashboardPage() {
     setConfig(prev => ({
       ...prev,
       modules: prev.modules.map(m => m.id === moduleId ? { ...m, data: { ...m.data, layoutVariant: newVariant } } as any : m),
+    }));
+  };
+
+  const handleModuleDataChange = (moduleId: string, fieldKey: string, newValue: any) => {
+    setConfig(prev => ({
+      ...prev,
+      modules: prev.modules.map(m => m.id === moduleId ? { ...m, data: { ...m.data, [fieldKey]: newValue } } as InvitationModule : m)
     }));
   };
 
@@ -134,6 +144,7 @@ export default function DashboardPage() {
                 <option value="SPONSORS">Padrinos</option>
                 <option value="RSVP">Formulario de Confirmación</option>
                 <option value="GIFTS">Mesa de Regalos</option>
+                <option value="PARENTS">Agradecimiento a Padres</option>
               </select>
               <button 
                 onClick={handleAddModule}
@@ -166,102 +177,103 @@ export default function DashboardPage() {
                   {mod.type === 'HERO' && (
                     <>
                     <optgroup label="Lote 1: Los Esenciales">
-                      <option value="classic">Clásico (Cajas Neutras)</option>
-                      <option value="modern-dark">Moderno Oscuro (Tarjetas Flip)</option>
-                      <option value="minimal-text">Texto Minimalista (Sin cajas)</option>
-                      <option value="floral-chic">Floral Chic (Tonos Pastel)</option>
-                      <option value="neon-party">Fiesta Neón (Ciberpunk)</option>
+                      <option value="elegant-overlay">elegant-overlay</option>
                     </optgroup>
-                    <optgroup label="Lote 2: Románticos y Rústicos">
-                      <option value="vintage-wood">Madera Vintage (Sepia/Dashed)</option>
-                      <option value="ocean-breeze">Brisa Oceánica (Círculos Cyan)</option>
-                      <option value="gothic-romance">Romance Gótico (Vino/Negro)</option>
-                      <option value="royal-gold">Oro Real (Bordes Metálicos)</option>
-                      <option value="rustic-country">Rústico Campestre (Tarjetas Inclinadas)</option>
-                    </optgroup>
-                    <optgroup label="Lote 3: Naturaleza y Paisajes">
-                      <option value="terracotta-desert">Desierto Terracota</option>
-                      <option value="celestial-night">Noche Celestial (Cielo Estrellado)</option>
-                      <option value="winter-wonderland">Paraíso Invernal (Cristal/Hielo)</option>
-                      <option value="tropical-paradise">Paraíso Tropical (Verde Hoja)</option>
-                      <option value="minimal-monochrome">Monocromo Minimalista (B&N)</option>
-                    </optgroup>
-                    <optgroup label="Lote 4: Estilos de Época">
-                      <option value="art-deco">Art Deco (Años 20)</option>
-                      <option value="bohemian-macrame">Bohemio Macramé</option>
-                      <option value="pastel-dream">Sueño Pastel</option>
-                      <option value="emerald-elegance">Elegancia Esmeralda</option>
-                      <option value="sunset-glow">Resplandor de Atardecer</option>
-                    </optgroup>
-                    <optgroup label="Lote 5: Texturas y Arte">
-                      <option value="industrial-chic">Industrial Chic (Gris Acero)</option>
-                      <option value="cherry-blossom">Cerezo en Flor (Japonés)</option>
-                      <option value="watercolor-wash">Acuarela</option>
-                      <option value="velvet-plum">Ciruela Terciopelo</option>
-                      <option value="starlight-glamour">Glamour de Estrellas</option>
-                    </optgroup>
-                    <optgroup label="Lote 6: Tendencias Modernas">
-                      <option value="glassmorphism">Glassmorphism (Efecto Vidrio)</option>
-                      <option value="retro-pop">Retro Pop (Años 80)</option>
-                      <option value="zen-garden">Jardín Zen</option>
-                      <option value="neon-cyber">Ciber Neón</option>
-                      <option value="pure-pearl">Perla Pura (Blanco Total)</option>
+                    <optgroup label="Lote Premium Mágico">
+                      <option value="ethereal-noir">Ethereal Noir (Cinematográfico)</option>
                     </optgroup>
                   </>
                   )}
                   {mod.type === 'COUNTDOWN' && (
                     <>
-                    <optgroup label="Lote 1: Los Esenciales">
-                      <option value="classic">Clásico (Cajas Neutras)</option>
-                      <option value="modern-dark">Moderno Oscuro (Tarjetas Flip)</option>
-                      <option value="minimal-text">Texto Minimalista (Sin cajas)</option>
-                      <option value="floral-chic">Floral Chic (Tonos Pastel)</option>
-                      <option value="neon-party">Fiesta Neón (Ciberpunk)</option>
-                    </optgroup>
-                    <optgroup label="Lote 2: Románticos y Rústicos">
-                      <option value="vintage-wood">Madera Vintage (Sepia/Dashed)</option>
-                      <option value="ocean-breeze">Brisa Oceánica (Círculos Cyan)</option>
-                      <option value="gothic-romance">Romance Gótico (Vino/Negro)</option>
-                      <option value="royal-gold">Oro Real (Bordes Metálicos)</option>
-                      <option value="rustic-country">Rústico Campestre (Tarjetas Inclinadas)</option>
-                    </optgroup>
-                    <optgroup label="Lote 3: Naturaleza y Paisajes">
-                      <option value="terracotta-desert">Desierto Terracota</option>
-                      <option value="celestial-night">Noche Celestial (Cielo Estrellado)</option>
-                      <option value="winter-wonderland">Paraíso Invernal (Cristal/Hielo)</option>
-                      <option value="tropical-paradise">Paraíso Tropical (Verde Hoja)</option>
-                      <option value="minimal-monochrome">Monocromo Minimalista (B&N)</option>
-                    </optgroup>
-                    <optgroup label="Lote 4: Estilos de Época">
-                      <option value="art-deco">Art Deco (Años 20)</option>
-                      <option value="bohemian-macrame">Bohemio Macramé</option>
-                      <option value="pastel-dream">Sueño Pastel</option>
-                      <option value="emerald-elegance">Elegancia Esmeralda</option>
-                      <option value="sunset-glow">Resplandor de Atardecer</option>
-                    </optgroup>
-                    <optgroup label="Lote 5: Texturas y Arte">
-                      <option value="industrial-chic">Industrial Chic (Gris Acero)</option>
-                      <option value="cherry-blossom">Cerezo en Flor (Japonés)</option>
-                      <option value="watercolor-wash">Acuarela</option>
-                      <option value="velvet-plum">Ciruela Terciopelo</option>
-                      <option value="starlight-glamour">Glamour de Estrellas</option>
-                    </optgroup>
-                    <optgroup label="Lote 6: Tendencias Modernas">
-                      <option value="glassmorphism">Glassmorphism (Efecto Vidrio)</option>
-                      <option value="retro-pop">Retro Pop (Años 80)</option>
-                      <option value="zen-garden">Jardín Zen</option>
-                      <option value="neon-cyber">Ciber Neón</option>
-                      <option value="pure-pearl">Perla Pura (Blanco Total)</option>
+                    <optgroup label="Lote Premium Mágico">
+                      <option value="ethereal-noir">Ethereal Noir</option>
                     </optgroup>
                   </>
                   )}
+                  
                   {mod.type === 'TIMELINE' && (<><option value="vertical-line">Línea Vertical</option><option value="alternating">Zig-Zag Alterno</option><option value="horizontal-scroll">Carrusel Horizontal</option></>)}
                   {mod.type === 'LOCATION' && (<><option value="classic-card">Tarjeta Clásica</option><option value="full-image">Imagen Completa</option></>)}
                   {mod.type === 'DRESSCODE' && (<><option value="icon-grid">Cuadrícula con Iconos</option><option value="elegant-text">Texto Elegante</option></>)}
-                  {mod.type === 'SPONSORS' && (<><option value="grid">Cuadrícula</option><option value="elegant-list">Lista Minimalista</option></>)}
+                  {mod.type === 'SPONSORS' && (
+                    <>
+                      <option value="grid">Cuadrícula</option>
+                      <option value="elegant-list">Lista Minimalista</option>
+                      <optgroup label="Lote Premium Mágico">
+                        <option value="ethereal-noir">Ethereal Noir</option>
+                      </optgroup>
+                    </>
+                  )}
                   {mod.type === 'RSVP' && (<><option value="standard-form">Formulario Completo</option><option value="minimal-button">Botón Flotante</option></>)}
                   {mod.type === 'GIFTS' && (<><option value="classic-cards">Tarjetas Clásicas</option><option value="minimal-list">Lista Minimalista</option></>)}
+                  {mod.type === 'PARENTS' && (
+                    <optgroup label="Lote Premium Mágico">
+                      <option value="ethereal-noir">Ethereal Noir</option>
+                    </optgroup>
+                  )}
                 </select>
+
+                <div className="mt-4 p-4 border border-slate-200 rounded-md bg-white">
+                  <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Contenido de la Sección</h3>
+                  
+                  <div className="space-y-4">
+                    {getSchemaForModule(mod.type, mod.data.layoutVariant)?.fields.map(field => (
+                      <div key={field.key}>
+                        {field.type === 'text' && (
+                          <div>
+                            <label className="block text-xs font-medium text-slate-500 mb-1">{field.label}</label>
+                            <input 
+                              type="text" 
+                              value={(mod.data as any)[field.key] || ''}
+                              onChange={(e) => handleModuleDataChange(mod.id, field.key, e.target.value)}
+                              placeholder={field.placeholder}
+                              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm outline-none focus:border-amber-600"
+                            />
+                          </div>
+                        )}
+                        {field.type === 'textarea' && (
+                          <div>
+                            <label className="block text-xs font-medium text-slate-500 mb-1">{field.label}</label>
+                            <textarea 
+                              rows={3}
+                              value={(mod.data as any)[field.key] || ''}
+                              onChange={(e) => handleModuleDataChange(mod.id, field.key, e.target.value)}
+                              placeholder={field.placeholder}
+                              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm outline-none focus:border-amber-600 resize-y"
+                            />
+                          </div>
+                        )}
+                        {field.type === 'date' && (
+                          <div>
+                            <label className="block text-xs font-medium text-slate-500 mb-1">{field.label}</label>
+                            <input 
+                              type="datetime-local" 
+                              value={(mod.data as any)[field.key] || ''}
+                              onChange={(e) => handleModuleDataChange(mod.id, field.key, e.target.value)}
+                              className="w-full border border-slate-300 rounded-md px-3 py-2 text-sm outline-none focus:border-amber-600"
+                            />
+                          </div>
+                        )}
+                        {field.type === 'image' && (
+                          <div>
+                            <ImageUploader 
+                              ticketId={config.ticketId}
+                              folder={`${mod.type.toLowerCase()}/${field.key}`}
+                              currentImageUrl={(mod.data as any)[field.key]}
+                              label={field.label}
+                              onUploadSuccess={(url) => handleModuleDataChange(mod.id, field.key, url)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    ))}
+
+                    {/* Empty state del Schema */}
+                    {(!getSchemaForModule(mod.type, mod.data.layoutVariant) || getSchemaForModule(mod.type, mod.data.layoutVariant)?.fields.length === 0) && (
+                      <p className="text-xs text-slate-400 italic">No hay campos avanzados editables para esta variante.</p>
+                    )}
+                  </div>
+                </div>
               </div>
             ))}
             

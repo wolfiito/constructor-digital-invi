@@ -1,45 +1,39 @@
 // src/shared/components/animations/FadeIn.tsx
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
-import { ReactNode } from 'react';
 
 interface FadeInProps {
-  children: ReactNode;
-  delay?: number;
-  direction?: 'up' | 'down' | 'left' | 'right' | 'none';
-  duration?: number;
+  children: React.ReactNode;
+  className?: string;
+  delayMs?: number;
 }
 
-export const FadeIn = ({ children, delay = 0, direction = 'up', duration = 0.8 }: FadeInProps) => {
-  const directions = {
-    up: { y: 40, x: 0 },
-    down: { y: -40, x: 0 },
-    left: { x: 40, y: 0 },
-    right: { x: -40, y: 0 },
-    none: { x: 0, y: 0 },
-  };
-
+export const FadeIn = ({ children, className = "", delayMs = 0 }: FadeInProps) => {
   return (
     <motion.div
-      initial={{ 
-        opacity: 0, 
-        ...directions[direction] 
+      // 1. ESTADO INICIAL (Abajo y transparente)
+      initial={{ opacity: 0, y: 40 }}
+      
+      // 2. ESTADO ANIMADO (Posición original y visible)
+      whileInView={{ opacity: 1, y: 0 }}
+      
+      // 3. EL RESET: once: false hace que se repita al scrollear hacia arriba
+      // amount: "some" asegura que se dispare en cuanto asome un poco en la pantalla
+      viewport={{ once: false, amount: "some", margin: "0px 0px -100px 0px" }}
+      
+      // 4. LA FLUIDEZ: Una curva de aceleración (ease) "Apple-like" que empieza rápido y frena suave
+      transition={{ 
+        duration: 0.8, 
+        delay: delayMs / 1000, 
+        ease: [0.16, 1, 0.3, 1] // Curva de Bézier Premium
       }}
-      whileInView={{ 
-        opacity: 1, 
-        x: 0, 
-        y: 0 
-      }}
-      viewport={{ 
-        once: true, 
-        margin: "-100px" 
-      }}
-      transition={{
-        duration: duration,
-        delay: delay,
-        ease: [0.25, 0.25, 0, 1], // Curva de aceleración elegante (cubic-bezier)
-      }}
+      
+      // 5. ACELERACIÓN POR HARDWARE: Obligamos a la GPU a procesar esta capa
+      style={{ willChange: "transform, opacity" }}
+      
+      className={className}
     >
       {children}
     </motion.div>

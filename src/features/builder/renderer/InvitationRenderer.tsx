@@ -8,6 +8,7 @@ import { DresscodeRenderer } from './components/DresscodeRenderer';
 import { RsvpRenderer } from './components/RsvpRenderer';
 import { GiftsRenderer } from './components/GiftsRenderer';
 import { SponsorsRenderer } from './components/SponsorsRenderer';
+import { ParentsRenderer } from './components/ParentsRenderer';
 
 // Diccionario de renderizadores (Composition Pattern)
 const ModuleComponents: Record<InvitationModule['type'], React.FC<{ module: any }>> = {
@@ -19,6 +20,7 @@ const ModuleComponents: Record<InvitationModule['type'], React.FC<{ module: any 
   RSVP: RsvpRenderer,
   GIFTS: GiftsRenderer,
   SPONSORS: SponsorsRenderer,
+  PARENTS: ParentsRenderer,
 };
 
 export const InvitationRenderer = ({ config }: { config: InvitationConfig }) => {
@@ -28,7 +30,7 @@ export const InvitationRenderer = ({ config }: { config: InvitationConfig }) => 
 
   return (
     <main 
-      className="w-full max-w-md mx-auto min-h-screen bg-white shadow-2xl relative overflow-x-hidden"
+      className="w-full min-h-screen bg-white relative"
       style={{
         '--color-primary': config.theme.primaryColor,
         '--color-secondary': config.theme.secondaryColor,
